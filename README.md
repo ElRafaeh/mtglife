@@ -1,38 +1,213 @@
 # Contador MTG
 
-Contador de vidas para Magic: The Gathering (Commander) que corre como aplicación
-web (WAF / mesquite) en un Kindle con jailbreak.
+Contador de vidas para Magic: The Gathering, pensado para Commander, que convierte
+un Kindle con jailbreak en el marcador de la mesa. Tinta electrónica en el centro,
+cada jugador ve su panel girado hacia su asiento y la batería dura semanas.
 
-## Qué hace
+<img src="docs/capturas/tablero.png" alt="Tablero de cuatro jugadores" width="720">
 
-- De 2 a 6 jugadores, con vidas iniciales de 40, 30 o 20.
-- Varias disposiciones de mesa por número de jugadores (arriba, abajo y laterales),
-  con cada panel girado hacia quien se sienta en ese lado.
-- Veneno, impuesto de comandante y daño de comandante (con compañero).
-- Monarca e iniciativa.
-- Dados y sorteo de quién empieza.
-- La partida se guarda en `localStorage`.
+> Las capturas están hechas en un navegador a la resolución del Kindle (1648 × 1236).
+> En el dispositivo se ve igual salvo por la tipografía.
 
-## Archivos
+## Características
 
-| Archivo | Para qué |
-| --- | --- |
-| `config.xml` | Manifiesto del widget para el Kindle (id `com.local.mtglife`). |
-| `index.html` | Página de arranque; muestra en pantalla los errores de JavaScript. |
-| `script.js` | Toda la aplicación. |
-| `style.css` | Estilos. |
-| `fullscreen.sh` | Lanza `xtitle.lua` para quitar las barras del sistema. |
-| `xtitle.lua` | Cambia el título de la ventana X (`PC:TS` → `PC:N`) para ir a pantalla completa. |
+### Tablero
+
+- De 2 a 6 jugadores, con vida inicial de 40, 30 o 20.
+- Toca la mitad izquierda de tu panel para restar 1 y la derecha para sumar 1.
+  Los botones `−5` y `+5` están en la fila de abajo.
+- Debajo de la vida aparece durante unos segundos el cambio acumulado (`−2`, `+7`…),
+  para comprobar de un vistazo lo que acabas de apuntar.
+- Cada panel muestra las fichas de su jugador: veneno, impuesto de comandante,
+  monarca e iniciativa.
+- Un jugador muere al llegar a 0 vidas, 10 contadores de veneno o 21 de daño de un
+  mismo comandante. Su panel se pone gris con una calavera.
+
+### Mesas
+
+Cada número de jugadores tiene varias disposiciones: asientos arriba, abajo y en los
+laterales. Cada panel se gira hacia quien se sienta en ese lado.
+
+<img src="docs/capturas/mesas.png" alt="Selector de jugadores y disposición" width="720">
+
+Así queda una mesa de seis con dos jugadores en los laterales, uno de ellos eliminado:
+
+<img src="docs/capturas/seis.png" alt="Mesa de seis jugadores con laterales" width="720">
+
+### Daño de comandante
+
+Pulsa **Comandante** en tu panel. Toda la mesa se orienta hacia ti: tu panel muestra
+tu vida y los demás, el daño que te ha hecho el comandante de cada rival. Al apuntar
+daño se descuenta también de tu vida. Con **+ Compañero** un rival pasa a tener dos
+comandantes, cada uno con su cuenta.
+
+<img src="docs/capturas/comandante.png" alt="Modo daño de comandante" width="720">
+
+### Más contadores
+
+El botón **Más** abre la ficha del jugador, girada hacia él: veneno, impuesto de
+comandante (de 2 en 2), monarca, iniciativa, compañero y eliminado.
+
+<img src="docs/capturas/mas.png" alt="Ficha Más de un jugador" width="720">
+
+### Menú
+
+El botón redondo del centro de la mesa abre el menú. También se abre deslizando el
+dedo hacia abajo y se cierra deslizando hacia arriba.
+
+<img src="docs/capturas/menu.png" alt="Menú abierto" width="720">
+
+- **Reiniciar** pide confirmación, empieza una partida nueva y sortea quién empieza.
+- **Azar** tiene d20, d6, moneda y el sorteo de quién empieza, que va iluminando
+  paneles alrededor de la mesa hasta pararse en uno.
+- **Ajustes** cambia jugadores y mesa, vida inicial, pantalla horizontal o vertical
+  y si la fila de arriba se gira hacia los jugadores de enfrente.
+- **Salir** cierra la aplicación.
+
+<img src="docs/capturas/azar.png" alt="Pantalla de azar" width="720">
+
+La partida se guarda sola: si cierras la app o se apaga el Kindle, al volver sigue
+donde estaba.
 
 ## Requisitos
 
-- Kindle con jailbreak, con la carpeta copiada en `/mnt/us/mtglife`.
-- KOReader instalado en `/mnt/us/koreader`: la pantalla completa usa su `luajit`.
+- Un Kindle con jailbreak. Está desarrollado y probado en un Paperwhite de
+  1236 × 1648 píxeles.
+- Soporte para *scriptlets*: los `.sh` de la carpeta `documents` que aparecen en la
+  biblioteca como si fueran libros. Lo añade el Universal Hotfix que se instala con
+  el jailbreak.
+- [KOReader](https://github.com/koreader/koreader) instalado en `/mnt/us/koreader`.
+  Solo hace falta para la pantalla completa; sin él la app funciona, pero con las
+  barras del sistema encima. Más abajo se explica por qué.
 
-## Notas de desarrollo
+## Instalación
 
-El navegador del Kindle es un WebKit 533, así que el código es ES5 puro
-(sin `let`/`const` ni funciones flecha) y el CSS no usa flexbox, variables ni `vh`/`vw`.
+1. Conecta el Kindle al ordenador por USB.
+2. Copia este repositorio a la raíz del Kindle en una carpeta llamada `mtglife`.
+   En el dispositivo tiene que quedar en `/mnt/us/mtglife`, con `index.html` y
+   `config.xml` directamente dentro.
+3. Copia `MTGLife.sh` a la carpeta `documents` del Kindle.
+4. Expulsa el Kindle. En la biblioteca aparecerá **Contador MTG** con su icono.
+5. Ábrelo como si fuera un libro.
 
-`script.js` funciona también en un navegador normal: si existe `window.MTG_PREVIEW`,
-lo usa en lugar de las APIs del Kindle.
+Las rutas están escritas dentro de `MTGLife.sh` y `fullscreen.sh`. Si quieres usar
+otra carpeta, cambia `APP_DIR` en los dos.
+
+Si clonas el repositorio en Windows, los scripts tienen que conservar los finales de
+línea LF o el Kindle no los ejecuta. El `.gitattributes` ya lo fuerza.
+
+### Qué hace el lanzador
+
+`MTGLife.sh` hace cuatro cosas cada vez que lo abres:
+
+1. Registra la app en `/var/local/appreg.db` con el id `com.local.mtglife`, para que
+   el gestor de aplicaciones del Kindle sepa abrirla con `mesquite`, su motor de
+   aplicaciones web.
+2. Cierra la instancia anterior y borra su caché, de modo que siempre carga la
+   última versión de los archivos.
+3. Arranca la app.
+4. Lanza `fullscreen.sh` en segundo plano para quitar las barras del sistema.
+
+### Actualizar
+
+Sustituye los archivos de `/mnt/us/mtglife` y vuelve a abrir la app. Como el lanzador
+borra la caché, no hace falta reiniciar nada. La pantalla de arranque muestra el
+número de versión (`Contador MTG v26 cargando…`), útil para confirmar que ha cargado
+la nueva.
+
+### Desinstalar
+
+Borra la carpeta `mtglife` y `documents/MTGLife.sh`. Para quitar también el registro,
+desde una terminal en el Kindle (kterm o SSH):
+
+```sh
+sqlite3 /var/local/appreg.db "DELETE FROM properties WHERE handlerId='com.local.mtglife'; DELETE FROM handlerIds WHERE handlerId='com.local.mtglife';"
+```
+
+## Pantalla completa
+
+Las aplicaciones web del Kindle se abren con la barra de título y la de búsqueda
+encima, y `mesquite` no ofrece ninguna opción para quitarlas. En un contador de
+vidas esas barras se comen justo el borde donde se sienta alguien.
+
+El truco está en el gestor de ventanas del Kindle, que decide qué barras pintar
+leyendo unas marcas en el título de cada ventana:
+
+```
+L:A_N:application_PC:TS_ID:com.local.mtglife     barra de título y búsqueda
+L:A_N:application_PC:N_ID:com.local.mtglife      sin barras
+```
+
+`xtitle.lua` se conecta al servidor X del Kindle, busca la ventana de la app y cambia
+`PC:TS` por `PC:N`. Como `mesquite` restaura el título original de vez en cuando, lo
+comprueba cada segundo y medio y lo vuelve a cambiar. Termina solo cuando se cierra
+la ventana.
+
+### Por qué hace falta KOReader
+
+El Kindle no trae ninguna herramienta para cambiar propiedades de ventanas
+(`xprop`, `xdotool`…) ni un intérprete con el que escribirla. Compilar un binario
+propio obligaría a montar una cadena de compilación cruzada para ARM hard-float.
+
+KOReader ya incluye un `luajit` compilado para el Kindle, así que `xtitle.lua` lo
+aprovecha: habla el protocolo X11 a mano por el socket `/tmp/.X11-unix/X0`, sin
+ninguna librería. KOReader solo tiene que estar instalado, no abierto; lo único que
+se usa de él es el ejecutable `/mnt/us/koreader/luajit`.
+
+### Si no se quitan las barras
+
+`fullscreen.sh` deja un registro en `/mnt/us/mtglife/wm.log` en cada arranque. Una
+ejecución correcta se ve así:
+
+```
+12:38:47 conectado a X, raíz 0x51
+12:38:48 ventana: L:A_N:application_PC:TS_ID:com.local.mtglife
+12:38:48 renombrada -> L:A_N:application_PC:N_ID:com.local.mtglife
+```
+
+| En el registro | Qué pasa |
+| --- | --- |
+| `no encuentro /mnt/us/koreader/luajit` | KOReader no está instalado, o está en otra carpeta. |
+| `no se pudo conectar a /tmp/.X11-unix/X0` | El servidor X no acepta la conexión. |
+| `no apareció la ventana` | La app no llegó a abrirse en 30 segundos. |
+| El archivo no existe | `fullscreen.sh` no se ha ejecutado: revisa que esté en `/mnt/us/mtglife`. |
+
+## Desarrollo
+
+El navegador del Kindle es un WebKit 533, de 2010. Eso marca todo el código:
+
+- JavaScript ES5 puro: sin `let`/`const`, funciones flecha ni plantillas.
+- CSS sin flexbox, sin variables y sin `vh`/`vw`. Todo se coloca con posiciones
+  absolutas calculadas en JavaScript a partir del tamaño de la pantalla.
+- Solo blanco, negro y grises, y nada de animaciones: es tinta electrónica.
+- Los iconos van incrustados en `script.js` como PNG en base64.
+- `index.html` pinta en pantalla cualquier error de JavaScript, porque si no el
+  Kindle se queda en blanco sin dar pistas.
+
+Para probar sin Kindle, `script.js` funciona en cualquier navegador moderno: si
+existe `window.MTG_PREVIEW` antes de cargarlo, usa ese objeto en lugar de las APIs
+del Kindle. Basta una página con un `<div id="app">` del tamaño de la pantalla y:
+
+```html
+<script>
+  window.MTG_PREVIEW = { setOrientation: function (o) {}, exit: function () {} };
+</script>
+<script src="script.js"></script>
+```
+
+### Archivos
+
+| Archivo | Para qué |
+| --- | --- |
+| `MTGLife.sh` | Lanzador. Va en `documents`; registra, abre la app y lanza la pantalla completa. |
+| `config.xml` | Manifiesto del widget: permisos, gestos y almacenamiento. |
+| `index.html` | Página de arranque. |
+| `script.js` | Toda la aplicación. |
+| `style.css` | Estilos. |
+| `fullscreen.sh` | Ejecuta `xtitle.lua` con el `luajit` de KOReader. |
+| `xtitle.lua` | Quita las barras del sistema cambiando el título de la ventana. |
+| `docs/capturas` | Las imágenes de este README. |
+
+## Licencia
+
+[MIT](LICENSE).
