@@ -1,0 +1,146 @@
+<title>Contador MTG</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+/* Layout: una sola columna; el Kindle simulado ocupa el centro, controles debajo. */
+:root {
+  --bg: #eef0f2;
+  --fg: #1d2126;
+  --muted: #5d6670;
+  --bezel: #23272c;
+  --paper: #f7f7f4;
+  --line: #c9ced4;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15181b; --fg: #e6e9ec; --muted: #9aa3ad; --bezel: #050607; --paper: #f7f7f4; --line: #343a41;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15181b; --fg: #e6e9ec; --muted: #9aa3ad; --bezel: #050607; --paper: #f7f7f4; --line: #343a41;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+h1 { font-family: var(--font-display); font-size: 1.35rem; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); font-size: 0.85rem; }
+#stage { flex: 1; min-height: 260px; position: relative; display: flex; align-items: center; justify-content: center; }
+#device {
+  background: var(--bezel);
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  position: relative;
+}
+#screen { overflow: hidden; background: var(--paper); position: relative; }
+#screen iframe {
+  border: 0; display: block; transform-origin: 0 0;
+  filter: grayscale(1) contrast(1.05);
+  background: #fff;
+}
+#closed {
+  position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px;
+  align-items: center; justify-content: center; background: var(--paper); color: #1d2126;
+  font-family: var(--font-body);
+}
+.controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+button {
+  font: 600 0.9rem var(--font-body);
+  color: var(--fg); background: transparent;
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer;
+}
+#closed button { color: #1d2126; border-color: #1d2126; }
+button:hover { border-color: var(--fg); }
+button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+</style>
+
+<header>
+  <h1>Contador MTG</h1>
+  <span class="sub" id="dims">Vista previa del Kindle Paperwhite · horizontal</span>
+</header>
+
+<div id="stage">
+  <div id="device">
+    <div id="screen">
+      <iframe id="kindle" title="Pantalla del Kindle"></iframe>
+      <div id="closed" hidden>
+        <div>La app se ha cerrado (botón Salir).</div>
+        <button id="reopen" type="button">Volver a abrir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="reset" type="button">Borrar partida guardada y recargar</button>
+</div>
+
+<script type="text/plain" id="app-css">/*__CSS__*/</script>
+<script type="text/plain" id="app-js">/*__JS__*/</script>
+<script>
+(function () {
+  var KW = 1236, KH = 1648;          // resolución del Paperwhite 5 (vertical)
+  var orient = "landscape";
+  var frame = document.getElementById("kindle");
+  var screen = document.getElementById("screen");
+  var stage = document.getElementById("stage");
+  var closed = document.getElementById("closed");
+
+  function size() {
+    var w = orient === "landscape" ? KH : KW;
+    var h = orient === "landscape" ? KW : KH;
+    var availW = stage.clientWidth - 36, availH = stage.clientHeight - 36;
+    var s = Math.min(availW / w, availH / h, 1);
+    if (!(s > 0)) s = 0.3;
+    frame.style.width = w + "px";
+    frame.style.height = h + "px";
+    frame.style.transform = "scale(" + s + ")";
+    screen.style.width = Math.round(w * s) + "px";
+    screen.style.height = Math.round(h * s) + "px";
+    document.getElementById("dims").textContent =
+      "Vista previa del Kindle Paperwhite · " + (orient === "landscape" ? "horizontal" : "vertical") + " · " + w + " × " + h;
+  }
+
+  window.mtgPreviewSetOrientation = function (o) { orient = o; size(); };
+  window.mtgPreviewExit = function () { closed.hidden = false; };
+
+  function load() {
+    closed.hidden = true;
+    var css = document.getElementById("app-css").textContent;
+    var js = document.getElementById("app-js").textContent;
+    var shim =
+      "window.MTG_PREVIEW = {" +
+      " setOrientation: function (o) { try { parent.mtgPreviewSetOrientation(o); } catch (e) {} }," +
+      " exit: function () { try { parent.mtgPreviewExit(); } catch (e) {} }" +
+      "};";
+    frame.srcdoc =
+      "<!DOCTYPE html><html><head><meta charset='UTF-8'><style>" + css + "</style></head>" +
+      "<body><div id='app'></div><script>" + shim + "<\/script><script>" + js + "<\/script></body></html>";
+  }
+
+  document.getElementById("reopen").addEventListener("click", load);
+  document.getElementById("reset").addEventListener("click", function () {
+    try { frame.contentWindow.localStorage.removeItem("mtglife_state_v3"); } catch (e) {}
+    load();
+  });
+  window.addEventListener("resize", size);
+  size();
+  load();
+})();
+</script>

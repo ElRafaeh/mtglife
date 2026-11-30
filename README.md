@@ -84,16 +84,24 @@ donde estaba.
 
 ## Instalación
 
-1. Conecta el Kindle al ordenador por USB.
-2. Copia este repositorio a la raíz del Kindle en una carpeta llamada `mtglife`.
-   En el dispositivo tiene que quedar en `/mnt/us/mtglife`, con `index.html` y
-   `config.xml` directamente dentro.
+1. Descarga o clona este repositorio y conecta el Kindle al ordenador por USB.
+2. Crea una carpeta `mtglife` en la raíz del Kindle y copia dentro el contenido de
+   `app/`. En el dispositivo tiene que quedar en `/mnt/us/mtglife`, con `index.html`
+   y `config.xml` directamente dentro.
 3. Copia `MTGLife.sh` a la carpeta `documents` del Kindle.
 4. Expulsa el Kindle. En la biblioteca aparecerá **Contador MTG** con su icono.
 5. Ábrelo como si fuera un libro.
 
-Las rutas están escritas dentro de `MTGLife.sh` y `fullscreen.sh`. Si quieres usar
-otra carpeta, cambia `APP_DIR` en los dos.
+En Windows, los pasos 2 y 3 los hace un script. Si el Kindle no está en `D:`,
+indica su letra con `-Drive`:
+
+```powershell
+.\tools\deploy.ps1
+.\tools\deploy.ps1 -Drive E:
+```
+
+Las rutas están escritas dentro de `MTGLife.sh` y `app/fullscreen.sh`. Si quieres
+usar otra carpeta, cambia `APP_DIR` en los dos.
 
 Si clonas el repositorio en Windows, los scripts tienen que conservar los finales de
 línea LF o el Kindle no los ejecuta. El `.gitattributes` ya lo fuerza.
@@ -112,7 +120,8 @@ línea LF o el Kindle no los ejecuta. El `.gitattributes` ya lo fuerza.
 
 ### Actualizar
 
-Sustituye los archivos de `/mnt/us/mtglife` y vuelve a abrir la app. Como el lanzador
+Sustituye los archivos de `/mnt/us/mtglife` por los de `app/` (o vuelve a ejecutar
+`deploy.ps1`) y abre la app otra vez. Como el lanzador
 borra la caché, no hace falta reiniciar nada. La pantalla de arranque muestra el
 número de versión (`Contador MTG v26 cargando…`), útil para confirmar que ha cargado
 la nueva.
@@ -188,27 +197,29 @@ El navegador del Kindle es un WebKit 533, de 2010. Eso marca todo el código:
 
 Para probar sin Kindle, `script.js` funciona en cualquier navegador moderno: si
 existe `window.MTG_PREVIEW` antes de cargarlo, usa ese objeto en lugar de las APIs
-del Kindle. Basta una página con un `<div id="app">` del tamaño de la pantalla y:
+del Kindle. `tools/build_preview.ps1` aprovecha eso para generar
+`preview/contador-mtg.html`, una sola página con la app dentro de un Kindle simulado:
 
-```html
-<script>
-  window.MTG_PREVIEW = { setOrientation: function (o) {}, exit: function () {} };
-</script>
-<script src="script.js"></script>
+```powershell
+.\tools\build_preview.ps1
 ```
 
-### Archivos
+### Estructura
 
-| Archivo | Para qué |
+| Ruta | Para qué |
 | --- | --- |
+| `app/` | Lo que se copia al Kindle, en `/mnt/us/mtglife`. |
+| `app/config.xml` | Manifiesto del widget: permisos, gestos y almacenamiento. |
+| `app/index.html` | Página de arranque. |
+| `app/script.js` | Toda la aplicación. |
+| `app/style.css` | Estilos. |
+| `app/fullscreen.sh` | Ejecuta `xtitle.lua` con el `luajit` de KOReader. |
+| `app/xtitle.lua` | Quita las barras del sistema cambiando el título de la ventana. |
 | `MTGLife.sh` | Lanzador. Va en `documents`; registra, abre la app y lanza la pantalla completa. |
-| `config.xml` | Manifiesto del widget: permisos, gestos y almacenamiento. |
-| `index.html` | Página de arranque. |
-| `script.js` | Toda la aplicación. |
-| `style.css` | Estilos. |
-| `fullscreen.sh` | Ejecuta `xtitle.lua` con el `luajit` de KOReader. |
-| `xtitle.lua` | Quita las barras del sistema cambiando el título de la ventana. |
-| `docs/capturas` | Las imágenes de este README. |
+| `tools/deploy.ps1` | Copia `app/` y el lanzador a un Kindle conectado por USB. |
+| `tools/build_preview.ps1` | Genera la vista previa a partir de `tools/preview_template.html`. |
+| `tools/*.png` | Imágenes originales de los iconos incrustados en `script.js` y del icono del lanzador. |
+| `docs/capturas/` | Las imágenes de este README. |
 
 ## Licencia
 

@@ -1,2 +1,5 @@
 # Registro que genera fullscreen.sh en el Kindle
 wm.log
+
+# Vista previa generada con tools/build_preview.ps1
+preview/
