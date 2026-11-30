@@ -84,21 +84,46 @@ donde estaba.
 
 ## Instalación
 
-1. Descarga o clona este repositorio y conecta el Kindle al ordenador por USB.
-2. Crea una carpeta `mtglife` en la raíz del Kindle y copia dentro el contenido de
+No hace falta instalar nada en el ordenador: son siete archivos que se copian al
+Kindle. Descarga o clona este repositorio y conecta el Kindle por USB.
+
+### A mano, en cualquier sistema
+
+1. Crea una carpeta `mtglife` en la raíz del Kindle y copia dentro el contenido de
    `app/`. En el dispositivo tiene que quedar en `/mnt/us/mtglife`, con `index.html`
    y `config.xml` directamente dentro.
-3. Copia `MTGLife.sh` a la carpeta `documents` del Kindle.
-4. Expulsa el Kindle. En la biblioteca aparecerá **Contador MTG** con su icono.
-5. Ábrelo como si fuera un libro.
+2. Copia `MTGLife.sh` a la carpeta `documents` del Kindle.
+3. Expulsa el Kindle. En la biblioteca aparecerá **Contador MTG** con su icono.
+4. Ábrelo como si fuera un libro.
 
-En Windows, los pasos 2 y 3 los hace un script. Si el Kindle no está en `D:`,
-indica su letra con `-Drive`:
+Puedes hacerlo arrastrando con el explorador de archivos o desde la terminal.
+
+### Linux y macOS, desde la terminal
+
+Desde la carpeta del repositorio, cambiando `KINDLE` por la ruta donde se haya
+montado el tuyo:
+
+```sh
+KINDLE="/media/$USER/Kindle"      # en macOS suele ser /Volumes/Kindle
+mkdir -p "$KINDLE/mtglife"
+cp app/* "$KINDLE/mtglife/"
+cp MTGLife.sh "$KINDLE/documents/"
+sync
+```
+
+Después expúlsalo desde el sistema antes de desenchufar el cable.
+
+### Windows, con el script
+
+`tools/deploy.ps1` hace esas mismas copias. Si el Kindle no está en `D:`, indica su
+letra con `-Drive`:
 
 ```powershell
 .\tools\deploy.ps1
 .\tools\deploy.ps1 -Drive E:
 ```
+
+### Notas
 
 Las rutas están escritas dentro de `MTGLife.sh` y `app/fullscreen.sh`. Si quieres
 usar otra carpeta, cambia `APP_DIR` en los dos.
