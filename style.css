@@ -1,0 +1,229 @@
+/* Contador MTG - WebKit 533: sin flexbox, sin variables CSS, sin vh/vw */
+
+* {
+    margin: 0;
+    padding: 0;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #fff;
+    color: #000;
+    font-family: sans-serif;
+}
+
+#app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* ---- Tablero ---- */
+.panel {
+    position: absolute;
+    background: #fff;
+    overflow: hidden;
+}
+.flip {
+    -webkit-transform: rotate(180deg);
+    transform: rotate(180deg);
+}
+
+.cell {
+    position: absolute;
+    border: 3px solid #000;
+    background: #fff;
+    color: #000;
+    overflow: hidden;
+}
+.cell.dead   { background: #c8c8c8; }
+.cell.lethal { background: #000; color: #fff; }
+.cell.lethal .small { border-color: #fff; background: #fff; color: #000; }
+
+.name, .status, .life, .delta {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    z-index: 1;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.name  { font-weight: bold; }
+.life  { font-weight: bold; line-height: 1; }
+.delta { font-weight: bold; }
+
+/* Zonas táctiles −1 / +1 (transparentes, encima del texto) */
+.zone {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    z-index: 2;
+    font-weight: bold;
+}
+.zone.minus { left: 0;  text-align: center; }
+.zone.plus  { right: 0; text-align: center; }
+
+/* Botones de la parte de abajo de cada panel */
+.small {
+    position: absolute;
+    z-index: 3;
+    border: 2px solid #000;
+    background: #fff;
+    font-weight: bold;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    -webkit-border-radius: 6px;
+    border-radius: 6px;
+}
+
+/* Pestaña y menú desplegable de arriba */
+.mtab {
+    position: absolute;
+    background: #fff;
+    color: #555;
+    border-bottom: 2px solid #000;
+    text-align: center;
+    font-weight: bold;
+    white-space: nowrap;
+}
+.mshade { position: absolute; background: transparent; z-index: 5; }
+.mbox {
+    position: absolute;
+    z-index: 6;
+    background: #fff;
+    border: 3px solid #000;
+    border-top: 0;
+    -webkit-border-bottom-left-radius: 10px;
+    -webkit-border-bottom-right-radius: 10px;
+}
+.mbtn {
+    position: absolute;
+    background: #000;
+    color: #fff;
+    border: 3px solid #000;
+    font-weight: bold;
+    text-align: center;
+    white-space: nowrap;
+    -webkit-border-radius: 8px;
+    border-radius: 8px;
+}
+.mclose {
+    position: absolute;
+    border-top: 2px solid #000;
+    color: #555;
+    text-align: center;
+    font-weight: bold;
+    white-space: nowrap;
+}
+.lpstrip  { position: absolute; background: #000; }
+
+/* ---- Pantallas a pantalla completa (Más / Dados / Ajustes) ---- */
+.overlay {
+    position: absolute;
+    background: #fff;
+    padding: 0.6rem 1.2rem;
+    overflow: hidden;
+    font-size: 1.1rem;
+}
+.ohead { border-bottom: 3px solid #000; padding-bottom: 0.3rem; margin-bottom: 0.4rem; }
+.otitle { font-size: 1.5rem; font-weight: bold; }
+.otitle.center { text-align: center; border-bottom: 3px solid #000; padding-bottom: 0.3rem; margin-bottom: 0.4rem; }
+.olethal {
+    display: inline-block;
+    margin-top: 0.2rem;
+    padding: 0.1rem 0.5rem;
+    background: #000;
+    color: #fff;
+    font-weight: bold;
+}
+.otable { width: 100%; border-collapse: collapse; }
+.otable td { padding: 0.25rem 0; vertical-align: middle; border-bottom: 1px solid #ccc; }
+.olabel { width: 55%; }
+.ovalue { width: 15%; text-align: center; font-weight: bold; font-size: 1.4rem; }
+.obtncell { text-align: center; }
+.warn .ovalue { background: #000; color: #fff; }
+
+.obtn {
+    display: inline-block;
+    min-width: 3rem;
+    padding: 0.3rem 0.8rem;
+    border: 2px solid #000;
+    background: #fff;
+    font-weight: bold;
+    font-size: 1.3rem;
+    text-align: center;
+    -webkit-border-radius: 6px;
+    border-radius: 6px;
+}
+.obtn.on { background: #000; color: #fff; }
+.obtn.back { display: block; margin-top: 0.8rem; padding: 0.5rem; font-size: 1.4rem; }
+.obtn.big  { display: block; margin: 0.3rem; padding: 1rem 0.3rem; font-size: 1.2rem; }
+
+.dresult { text-align: center; font-size: 5rem; font-weight: bold; margin-top: 1rem; }
+.ddetail { text-align: center; font-size: 1.2rem; margin-bottom: 1rem; }
+.dgrid td { width: 25%; border-bottom: 0; }
+
+/* Calavera de jugador muerto */
+.skull { position: absolute; z-index: 1; }
+
+/* Selector de jugadores y disposición */
+.lparea   { position: absolute; }
+.lplabel  { position: absolute; font-weight: bold; font-size: 1.2rem; white-space: nowrap; }
+.lptile   { position: absolute; border: 2px solid #000; background: #fff; -webkit-border-radius: 6px; border-radius: 6px; }
+.lptile.sel { border-width: 6px; background: #000; }
+.lpcell   { position: absolute; border: 2px solid #000; background: #fff; }
+.lpcell.top { background: #bbb; }
+.lptile.sel .lpstrip { background: #fff; }
+.obtn.back.bottom { position: absolute; left: 1.2rem; right: 1.2rem; bottom: 0.8rem; }
+
+
+/* Sorteo de quién empieza: panel iluminado */
+.cell.pick { background: #000; color: #fff; }
+.cell.pick .small { border-color: #fff; background: #fff; color: #000; }
+
+/* Fichas con icono en la línea de estado */
+.stext { font-weight: bold; margin: 0 0.3em; }
+.chip {
+    display: inline-block;
+    margin: 0 0.2em;
+    padding: 0.05em 0.35em;
+    background: #fff;
+    color: #000;
+    border: 2px solid #000;
+    -webkit-border-radius: 0.6em;
+    border-radius: 0.6em;
+    font-weight: bold;
+    line-height: 1.2;
+}
+.chipicon { vertical-align: middle; }
+.chipnum  { vertical-align: middle; margin-left: 0.15em; }
+.licon { height: 1.3em; width: 1.3em; vertical-align: middle; margin-right: 0.4em; }
+
+/* Icono dentro de los botones de panel */
+.btnicon { vertical-align: middle; margin-right: 0.3em; }
+
+/* Arranque y errores visibles en pantalla */
+#boot { padding: 40px; font-size: 40px; font-weight: bold; }
+.errbox {
+    position: absolute;
+    left: 20px; right: 20px; bottom: 20px;
+    z-index: 100;
+    padding: 16px;
+    background: #fff;
+    color: #000;
+    border: 4px solid #000;
+    font-size: 28px;
+    font-family: monospace;
+}
+
+
+/* Dibujo de mesas: asiento lateral */
+.lpcell.side { background: #e2e2e2; }
