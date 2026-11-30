@@ -3,9 +3,9 @@
         xmlns="http://www.w3.org/ns/widgets"
         xmlns:kindle="http://kindle.amazon.com/ns/widget-extensions">
 
-    <name xml:lang="en">Contador MTG</name>
+    <name xml:lang="en">MTG Life</name>
     <author>local</author>
-    <description xml:lang="en">Contador de vidas para Magic: The Gathering</description>
+    <description xml:lang="en">Life counter for Magic: The Gathering</description>
 
     <content src="index.html" />
 

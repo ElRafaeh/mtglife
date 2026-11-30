@@ -24,6 +24,57 @@
     var DELTA_MS = 3000;
     var CMD_LETHAL = 21;
     var POISON_LETHAL = 10;
+
+    // Textos de la interfaz. El idioma se cambia en Ajustes y se guarda con la partida.
+    var T = {
+        en: {
+            dead: "DEAD", deadPoison: "DEAD BY POISON", deadCmd: "DEAD BY COMMANDER",
+            starts: "GOES FIRST", commander: "Commander", more: "More",
+            sure: "Sure?", restart: "Restart", random: "Random", settings: "Settings",
+            exit: "Exit", close: "Close",
+            yourLife: "Your life", tapPanel: "Tap the panel of whoever dealt you damage",
+            done: "Done", removePartner: "Remove partner", addPartner: "+ Partner",
+            cmdA: "Commander A", cmdB: "Commander B", theirCmd: "Their commander",
+            lethal: "LETHAL", dealtYou: "has dealt you",
+            yes: "Yes", no: "No", life: "Life", poison: "Poison", tax: "Commander tax",
+            monarch: "Monarch", initiative: "Initiative",
+            hasPartner: "My commander has a partner", eliminated: "Eliminated", back: "Back",
+            randomTitle: "Random: dice, coin and who goes first", whoStarts: "Who goes first?",
+            coin: "Coin", heads: "Heads", tails: "Tails",
+            playersLayout: "Players and table layout", players: "players",
+            startLife: "Starting life (restarts the game)", screen: "Screen",
+            landscape: "Landscape", portrait: "Portrait",
+            flipTop: "Rotate the top row (players sitting opposite)",
+            layoutNote: "Picking a table restarts the game. Dark grey: opposite (rotated). Light grey: side."
+        },
+        es: {
+            dead: "MUERTO", deadPoison: "MUERTO POR VENENO", deadCmd: "MUERTO POR COMANDANTE",
+            starts: "EMPIEZA", commander: "Comandante", more: "Más",
+            sure: "¿Seguro?", restart: "Reiniciar", random: "Azar", settings: "Ajustes",
+            exit: "Salir", close: "Cerrar",
+            yourLife: "Tu vida", tapPanel: "Toca el panel de quien te ha hecho daño",
+            done: "Hecho", removePartner: "Quitar compañero", addPartner: "+ Compañero",
+            cmdA: "Comandante A", cmdB: "Comandante B", theirCmd: "Su comandante",
+            lethal: "LETAL", dealtYou: "te ha hecho",
+            yes: "Sí", no: "No", life: "Vida", poison: "Veneno", tax: "Impuesto de comandante",
+            monarch: "Monarca", initiative: "Iniciativa",
+            hasPartner: "Mi comandante tiene compañero", eliminated: "Eliminado", back: "Volver",
+            randomTitle: "Azar: dados, moneda y quién empieza", whoStarts: "¿Quién empieza?",
+            coin: "Moneda", heads: "Cara", tails: "Cruz",
+            playersLayout: "Jugadores y disposición", players: "jugadores",
+            startLife: "Vida inicial (reinicia la partida)", screen: "Pantalla",
+            landscape: "Horizontal", portrait: "Vertical",
+            flipTop: "Girar la fila de arriba (jugadores de enfrente)",
+            layoutNote: "Elegir una mesa reinicia la partida. Gris oscuro: enfrente (girado). Gris claro: lateral."
+        }
+    };
+    function L(key) { return (T[state.lang] || T.en)[key]; }
+    // Idioma de una instalación nueva: español si el dispositivo está en español; si no, inglés
+    function defaultLang() {
+        var n = "";
+        try { n = String(window.navigator.language || window.navigator.userLanguage || ""); } catch (e) {}
+        return n.toLowerCase().indexOf("es") === 0 ? "es" : "en";
+    }
     var MINUS = "−";
     var PREVIEW = window.MTG_PREVIEW || null;
     var SKULL = "data:image/png;base64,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";
@@ -53,6 +104,7 @@
             v: 3, players: players, start: start,
             flip: prev ? prev.flip : true,
             orient: prev ? prev.orient : "landscape",
+            lang: prev && prev.lang ? prev.lang : defaultLang(),
             layout: prev && prev.layout && layoutSum(prev.layout) === players ? prev.layout : LAYOUTS[players][0],
             monarch: -1, initiative: -1, p: []
         };
@@ -68,6 +120,8 @@
         try {
             var s = JSON.parse(window.localStorage.getItem(STORE_KEY));
             if (!s || s.v !== 3 || !s.p || s.p.length !== s.players) return null;
+            // Las partidas guardadas antes de haber idiomas estaban en español
+            if (s.lang !== "en" && s.lang !== "es") s.lang = "es";
             return s;
         } catch (e) { return null; }
     }
@@ -92,9 +146,9 @@
     }
     function lethalReason(i) {
         var p = state.p[i];
-        if (p.dead || p.life <= 0) return "MUERTO";
-        if (p.poison >= POISON_LETHAL) return "MUERTO POR VENENO";
-        if (maxCmd(i) >= CMD_LETHAL) return "MUERTO POR COMANDANTE";
+        if (p.dead || p.life <= 0) return L("dead");
+        if (p.poison >= POISON_LETHAL) return L("deadPoison");
+        if (maxCmd(i) >= CMD_LETHAL) return L("deadCmd");
         return "";
     }
 
@@ -116,7 +170,6 @@
     }
     function num(n) { return (n < 0 ? MINUS : "") + Math.abs(n); }
     function deltaText(d) { return d ? ((d > 0 ? "+" : MINUS) + Math.abs(d)) : ""; }
-    function pname(i) { return "Jugador " + (i + 1); }
     function root() { return document.getElementById("app"); }
     function clearApp() {
         var app = root();
@@ -243,10 +296,11 @@
         }
 
         if (hasBtns) {
-            // Botones cortos (−5, +5) más estrechos; el resto se reparte el sitio
+            // El ancho depende del texto: cortos (−5, +5, Más), medios (More) y largos
             var n = o.buttons.length, k, totalW = 0, weights = [];
             for (k = 0; k < n; k++) {
-                weights.push(o.buttons[k].text.length <= 3 ? 1 : 2);
+                var tl = o.buttons[k].text.length;
+                weights.push(tl <= 3 ? 1 : tl <= 5 ? 1.5 : 2.5);
                 totalW += weights[k];
             }
             var free = w - m * (n + 1), bx = m;
@@ -432,7 +486,7 @@
             b.onclick = labels[k].fn;
             box.appendChild(b);
         }
-        var close = el("div", "mclose", "Cerrar");
+        var close = el("div", "mclose", L("close"));
         place(close, 0, bh + pad * 2, inW, closeH);
         close.style.lineHeight = px(closeH);
         close.style.fontSize = px(closeH * 0.55);
@@ -493,7 +547,7 @@
         var p = state.p[i], parts = [], mc = maxCmd(i);
         var reason = lethalReason(i);
         if (reason) parts.push(reason);
-        if (starter === i) parts.push("EMPIEZA");
+        if (starter === i) parts.push(L("starts"));
         if (state.monarch === i) parts.push({ icon: "crown" });
         if (state.initiative === i) parts.push({ icon: "initiative" });
         if (p.poison > 0) parts.push({ icon: "poison", n: p.poison });
@@ -523,16 +577,16 @@
                 player: i,
                 buttons: [
                     { text: MINUS + "5", fn: function () { counters["life" + i].tap(-5); } },
-                    { text: "Comandante", icon: "sword", fn: function () { go("cmd", i); } },
-                    { text: "Más", fn: function () { go("more", i); } },
+                    { text: L("commander"), icon: "sword", fn: function () { go("cmd", i); } },
+                    { text: L("more"), fn: function () { go("more", i); } },
                     { text: "+5", fn: function () { counters["life" + i].tap(5); } }
                 ]
             });
         }, [
-            { text: resetArmed ? "¿Seguro?" : "Reiniciar", fn: onReset },
-            { text: "Azar", fn: menuGo("dice") },
-            { text: "Ajustes", fn: menuGo("settings") },
-            { text: "Salir", fn: exitApp }
+            { text: resetArmed ? L("sure") : L("restart"), fn: onReset },
+            { text: L("random"), fn: menuGo("dice") },
+            { text: L("settings"), fn: menuGo("settings") },
+            { text: L("exit"), fn: exitApp }
         ]);
     }
 
@@ -545,14 +599,14 @@
             if (j === t) {
                 makeCounter(panel, 0, 0, w, h, {
                     key: "life" + t,
-                    title: function () { return "Tu vida"; },
+                    title: function () { return L("yourLife"); },
                     value: function () { return state.p[t].life; },
                     status: function () {
-                        return lethalReason(t) || "Toca el panel de quien te ha hecho daño";
+                        return lethalReason(t) || L("tapPanel");
                     },
                     lethal: function () { return lethalReason(t); },
                     skull: true,
-                    buttons: [{ text: "Hecho", fn: function () { go("board"); } }]
+                    buttons: [{ text: L("done"), fn: function () { go("board"); } }]
                 });
                 return;
             }
@@ -563,7 +617,7 @@
                     var btns = [];
                     if (k === slots.length - 1) {
                         btns.push({
-                            text: state.p[j].partner ? "Quitar compañero" : "+ Compañero",
+                            text: state.p[j].partner ? L("removePartner") : L("addPartner"),
                             fn: function () { state.p[j].partner = !state.p[j].partner; save(); renderCmd(); }
                         });
                     } else {
@@ -572,7 +626,7 @@
                     makeCounter(panel, k * sw, 0, sw, h, {
                         key: "cmd" + t + "_" + j + "_" + k,
                         title: function () {
-                            return slots.length > 1 ? (k === 0 ? "Comandante A" : "Comandante B") : "Su comandante";
+                            return slots.length > 1 ? (k === 0 ? L("cmdA") : L("cmdB")) : L("theirCmd");
                         },
                         value: function () { return state.p[t].cmd[j][k]; },
                         change: function (n) {
@@ -582,9 +636,9 @@
                             return c[k] - old;
                         },
                         status: function () {
-                            return state.p[t].cmd[j][k] >= CMD_LETHAL ? "LETAL" : "te ha hecho";
+                            return state.p[t].cmd[j][k] >= CMD_LETHAL ? L("lethal") : L("dealtYou");
                         },
-                        lethal: function () { return state.p[t].cmd[j][k] >= CMD_LETHAL ? "LETAL" : ""; },
+                        lethal: function () { return state.p[t].cmd[j][k] >= CMD_LETHAL ? L("lethal") : ""; },
                         lethalClass: "lethal",
                         after: function () { counters["life" + t].update(); },
                         buttons: btns
@@ -623,7 +677,7 @@
         table.appendChild(tr);
     }
     function toggleRow(table, label, on, fn) {
-        choiceRow(table, label, on ? "Sí" : "No", fn, on);
+        choiceRow(table, label, on ? L("yes") : L("no"), fn, on);
     }
 
     // Ficha "Más" de un jugador: veneno, impuesto, monarca, iniciativa...
@@ -633,35 +687,35 @@
         var refresh = function () { save(); renderMore(); };
 
         var head = el("div", "ohead");
-        head.appendChild(el("div", "otitle", "Vida " + num(p.life)));
+        head.appendChild(el("div", "otitle", L("life") + " " + num(p.life)));
         var reason = lethalReason(i);
         if (reason) head.appendChild(el("div", "olethal", reason));
         ov.appendChild(head);
 
         var t2 = el("table", "otable");
-        counterRow(t2, "@poison Veneno", p.poison,
+        counterRow(t2, "@poison " + L("poison"), p.poison,
             function () { if (p.poison > 0) { p.poison--; refresh(); } },
             function () { p.poison++; refresh(); },
             p.poison >= POISON_LETHAL);
-        counterRow(t2, "Vida", num(p.life),
+        counterRow(t2, L("life"), num(p.life),
             function () { addLife(i, -1); refresh(); },
             function () { addLife(i, 1); refresh(); });
-        counterRow(t2, "@tax Impuesto de comandante", p.tax,
+        counterRow(t2, "@tax " + L("tax"), p.tax,
             function () { if (p.tax > 0) { p.tax -= 2; refresh(); } },
             function () { p.tax += 2; refresh(); });
-        toggleRow(t2, "@crown Monarca", state.monarch === i, function () {
+        toggleRow(t2, "@crown " + L("monarch"), state.monarch === i, function () {
             state.monarch = state.monarch === i ? -1 : i; refresh();
         });
-        toggleRow(t2, "@initiative Iniciativa", state.initiative === i, function () {
+        toggleRow(t2, "@initiative " + L("initiative"), state.initiative === i, function () {
             state.initiative = state.initiative === i ? -1 : i; refresh();
         });
-        toggleRow(t2, "Mi comandante tiene compañero", p.partner, function () {
+        toggleRow(t2, L("hasPartner"), p.partner, function () {
             p.partner = !p.partner; refresh();
         });
-        toggleRow(t2, "Eliminado", p.dead, function () { p.dead = !p.dead; refresh(); });
+        toggleRow(t2, L("eliminated"), p.dead, function () { p.dead = !p.dead; refresh(); });
         ov.appendChild(t2);
 
-        ov.appendChild(btn("Volver", function () { go("board"); }, "back"));
+        ov.appendChild(btn(L("back"), function () { go("board"); }, "back"));
     }
 
     function rnd(n) { return Math.floor(Math.random() * n) + 1; }
@@ -709,7 +763,7 @@
 
     function renderDice() {
         var ov = openOverlay(false);
-        ov.appendChild(el("div", "otitle center", "Azar: dados, moneda y quién empieza"));
+        ov.appendChild(el("div", "otitle center", L("randomTitle")));
         ov.appendChild(el("div", "dresult", diceResult || "—"));
         ov.appendChild(el("div", "ddetail", diceDetail || " "));
         var t = el("table", "otable dgrid");
@@ -721,48 +775,51 @@
         }
         // "¿Quién empieza?" vuelve al tablero y marca el panel elegido
         var td0 = el("td", "obtncell");
-        td0.appendChild(btn("¿Quién empieza?", function () {
+        td0.appendChild(btn(L("whoStarts"), function () {
             go("board");
             spinStarter();
         }, "big"));
         tr.appendChild(td0);
         cell("d20", function () { diceResult = String(rnd(20)); diceDetail = "d20"; });
         cell("d6", function () { diceResult = String(rnd(6)); diceDetail = "d6"; });
-        cell("Moneda", function () { diceResult = rnd(2) === 1 ? "Cara" : "Cruz"; diceDetail = "Moneda"; });
+        cell(L("coin"), function () { diceResult = rnd(2) === 1 ? L("heads") : L("tails"); diceDetail = L("coin"); });
         t.appendChild(tr);
         ov.appendChild(t);
-        ov.appendChild(btn("Volver", function () { go("board"); }, "back"));
+        ov.appendChild(btn(L("back"), function () { go("board"); }, "back"));
     }
 
     function renderSettings() {
         var ov = openOverlay(false);
-        ov.appendChild(el("div", "otitle center", "Ajustes"));
+        ov.appendChild(el("div", "otitle center", L("settings")));
         var t = el("table", "otable");
-        choiceRow(t, "Jugadores y disposición", state.players + " jugadores ▸", function () {
+        choiceRow(t, L("playersLayout"), state.players + " " + L("players") + " ▸", function () {
             go("players");
         });
-        choiceRow(t, "Vida inicial (reinicia la partida)", String(state.start), function () {
+        choiceRow(t, L("startLife"), String(state.start), function () {
             var idx = 0, k;
             for (k = 0; k < LIFE_OPTIONS.length; k++) if (LIFE_OPTIONS[k] === state.start) idx = k;
             state.start = LIFE_OPTIONS[(idx + 1) % LIFE_OPTIONS.length];
             resetGame(); renderSettings();
         });
-        choiceRow(t, "Pantalla", state.orient === "landscape" ? "Horizontal" : "Vertical", function () {
+        choiceRow(t, L("screen"), state.orient === "landscape" ? L("landscape") : L("portrait"), function () {
             state.orient = state.orient === "landscape" ? "portrait" : "landscape";
             save(); applyOrientation();
         });
-        toggleRow(t, "Girar la fila de arriba (jugadores de enfrente)", state.flip, function () {
+        toggleRow(t, L("flipTop"), state.flip, function () {
             state.flip = !state.flip; save(); renderSettings();
         });
+        choiceRow(t, "Language / Idioma", state.lang === "es" ? "Español" : "English", function () {
+            state.lang = state.lang === "es" ? "en" : "es"; save(); renderSettings();
+        });
         ov.appendChild(t);
-        ov.appendChild(btn("Volver", function () { go("board"); }, "back"));
+        ov.appendChild(btn(L("back"), function () { go("board"); }, "back"));
     }
 
     // Pantalla para elegir nº de jugadores y disposición, con dibujos de cada mesa
     function renderPlayers() {
         var ov = openOverlay(false);
-        ov.appendChild(el("div", "otitle center", "Jugadores y disposición"));
-        var note = el("div", "ddetail", "Elegir una mesa reinicia la partida. Gris oscuro: enfrente (girado). Gris claro: lateral.");
+        ov.appendChild(el("div", "otitle center", L("playersLayout")));
+        var note = el("div", "ddetail", L("layoutNote"));
         ov.appendChild(note);
 
         var area = el("div", "lparea");
@@ -780,7 +837,7 @@
 
         for (r = 0; r < counts.length; r++) {
             var n = counts[r];
-            var lab = el("div", "lplabel", n + " jugadores");
+            var lab = el("div", "lplabel", n + " " + L("players"));
             place(lab, 0, r * rowH, labelW, rowH);
             lab.style.lineHeight = px(rowH);
             area.appendChild(lab);
@@ -802,7 +859,7 @@
                 })(n, LAYOUTS[n][v], labelW + v * (tileW + pad), r * rowH + (rowH - tileH) / 2);
             }
         }
-        ov.appendChild(btn("Volver", function () { go("settings"); }, "back bottom"));
+        ov.appendChild(btn(L("back"), function () { go("settings"); }, "back bottom"));
     }
 
     // Dibujo en miniatura de una mesa, con la misma geometría que el tablero
@@ -892,7 +949,7 @@
             var d = document.createElement("div");
             d.className = "errbox";
             d.appendChild(document.createTextNode("Error: " + (e && e.message ? e.message : e) +
-                (e && e.line ? " (línea " + e.line + ")" : "")));
+                (e && e.line ? " (line " + e.line + ")" : "")));
             document.body.appendChild(d);
         } catch (x) {}
     }
