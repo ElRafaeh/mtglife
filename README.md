@@ -6,8 +6,8 @@ cada jugador ve su panel girado hacia su asiento y la batería dura semanas.
 
 <img src="docs/capturas/tablero.png" alt="Tablero de cuatro jugadores" width="720">
 
-> Las capturas están hechas en un navegador a la resolución del Kindle (1648 × 1236).
-> En el dispositivo se ve igual salvo por la tipografía.
+> Las capturas están hechas en un navegador a 1648 × 1236. La interfaz se adapta al
+> tamaño de la pantalla, así que en el dispositivo se ve igual salvo por la tipografía.
 
 ## Características
 
@@ -71,8 +71,10 @@ donde estaba.
 
 ## Requisitos
 
-- Un Kindle con jailbreak. Está desarrollado y probado en un Paperwhite de
-  1236 × 1648 píxeles.
+- Un Kindle con jailbreak. Está desarrollado y probado en el Kindle básico de 2022
+  (11.ª generación, pantalla de 6 pulgadas). Como todo se dibuja en proporción al
+  tamaño de la pantalla, debería funcionar igual en otros modelos, pero no está
+  probado en ninguno más.
 - Soporte para *scriptlets*: los `.sh` de la carpeta `documents` que aparecen en la
   biblioteca como si fueran libros. Lo añade el Universal Hotfix que se instala con
   el jailbreak.
