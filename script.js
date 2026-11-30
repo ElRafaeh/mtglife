@@ -194,16 +194,18 @@
         var hasBtns = o.buttons && o.buttons.length;
         var bh = hasBtns ? unit * 0.13 : 0, m = unit * 0.035;
         // Zona útil = todo el panel menos la fila de botones. El número va centrado ahí.
-        var area = h - bh - m;
+        // insetTop / insetBottom: hueco que se deja libre para el botón del menú
+        var it = o.insetTop || 0, ib = o.insetBottom || 0;
+        var area = h - bh - m - it - ib;
         var lifeSize = Math.min(area * 0.55, w * 0.28);
         var nameSize = Math.max(unit * 0.06, 14);
-        var lifeTop = (area - lifeSize) / 2 + (o.title ? nameSize * 0.5 : 0);
+        var lifeTop = it + (area - lifeSize) / 2 + (o.title ? nameSize * 0.5 : 0);
 
         var name = el("div", "name", "");
-        name.style.top = px(h * 0.035);
+        name.style.top = px(it + h * 0.035);
         name.style.fontSize = px(nameSize);
         var status = el("div", "status", "");
-        status.style.top = px(h * 0.035 + nameSize * 1.35);
+        status.style.top = px(it + h * 0.035 + nameSize * 1.35);
         status.style.fontSize = px(nameSize * 0.8);
         var life = el("div", "life", "");
         life.style.fontSize = px(lifeSize);
@@ -227,7 +229,7 @@
             // − y + a la altura del centro del número
             var signSize = unit * 0.16;
             minus.style.fontSize = plus.style.fontSize = px(signSize);
-            minus.style.height = plus.style.height = px(area);
+            minus.style.height = plus.style.height = px(it + area);
             minus.style.lineHeight = plus.style.lineHeight = px(signSize);
             minus.style.paddingTop = plus.style.paddingTop = px(lifeTop + lifeSize / 2 - signSize / 2);
             // Separados del número: cada símbolo a ~13% del borde exterior del panel
@@ -262,7 +264,7 @@
                     if (iconOnly) bi.style.marginRight = "0";
                     b.insertBefore(bi, b.firstChild);
                 }
-                place(b, bx, h - bh - m, bw, bh);
+                place(b, bx, h - bh - m - ib, bw, bh);
                 bx += bw + m;
                 b.style.lineHeight = px(bh - 4);
                 b.style.fontSize = px(Math.max(fs, 10));
@@ -373,38 +375,55 @@
     // forceAngle: si se indica, todos los paneles se orientan igual.
     function layoutBoard(fill, menu, forceAngle) {
         var app = clearApp();
-        var stripH = menu ? Math.round(Math.min(W, H) * 0.04) : 0;
-        var g = seatGeometry(currentLayout(), W, H, stripH), k;
+        var g = seatGeometry(currentLayout(), W, H, 0), k;
+        // Botón redondo del menú: en el centro de la mesa, entre las dos filas
+        var d = menu ? Math.round(Math.min(W, H) * 0.1) : 0;
+        var cx = g.strip.x + g.strip.w / 2, cy = Math.floor(H / 2);
         angles = [];
         for (k = 0; k < g.seats.length; k++) {
             var s = g.seats[k];
             var a = forceAngle === undefined ? angleForSide(s.side) : forceAngle;
             angles[s.i] = a;
             var r = placeRotated(app, s.x, s.y, s.w, s.h, a, "panel");
-            fill(r.node, s.i, r.w, r.h);
+            // Si el botón cae en mitad del borde de este panel, se le deja hueco
+            var ins = { top: 0, bottom: 0 };
+            if (d && (s.side === "top" || s.side === "bottom") && Math.abs(s.x + s.w / 2 - cx) < s.w / 4) {
+                var inner = (s.side === "top") === (a === 180);   // ¿su parte de arriba da al centro?
+                ins[inner ? "top" : "bottom"] = d * 0.56;
+            }
+            fill(r.node, s.i, r.w, r.h, ins);
         }
-        if (menu) buildMenuTab(app, g.strip, menu);
+        if (menu) buildMenuButton(app, cx, cy, d, g.strip, menu);
     }
 
-    // Pestaña fina arriba: al tocarla o deslizar hacia abajo se abre el menú
-    function buildMenuTab(app, rect, labels) {
-        var tab = el("div", "mtab", "▾  Menú  ▾");
-        place(tab, rect.x, rect.y, rect.w, rect.h);
-        tab.style.lineHeight = px(rect.h);
-        tab.style.fontSize = px(rect.h * 0.55);
-        tab.onclick = function () { view.menu = true; render(); };
-        app.appendChild(tab);
-        if (view.menu) buildMenu(app, rect, labels);
+    // Botón redondo con tres rayas: al tocarlo (o deslizar hacia abajo) se abre el menú
+    function buildMenuButton(app, cx, cy, d, rect, labels) {
+        var fab = el("div", "mfab"), k;
+        place(fab, cx - d / 2, cy - d / 2, d, d);
+        fab.style.webkitBorderRadius = px(d / 2);
+        fab.style.borderRadius = px(d / 2);
+        for (k = 0; k < 3; k++) {
+            var bar = el("div", "mbar");
+            place(bar, d * 0.27 - 3, d * (0.27 + k * 0.19) - 3, d * 0.46, d * 0.08);
+            fab.appendChild(bar);
+        }
+        fab.onclick = function () { view.menu = true; render(); };
+        app.appendChild(fab);
+        if (view.menu) buildMenu(app, cx, cy, rect, labels);
     }
-    function buildMenu(app, rect, labels) {
+    // Cuadro del menú, centrado sobre el botón
+    function buildMenu(app, cx, cy, rect, labels) {
         var shade = el("div", "mshade");
         place(shade, 0, 0, W, H);
         shade.onclick = closeMenu;
         app.appendChild(shade);
         var bh = Math.round(Math.min(W, H) * 0.13), pad = Math.round(bh * 0.15);
+        var closeH = Math.round(Math.min(W, H) * 0.05);
+        var boxW = Math.min(rect.w, W * 0.85), boxH = bh + pad * 2 + closeH + 6;
         var box = el("div", "mbox");
-        place(box, rect.x, 0, rect.w, bh + pad * 2 + rect.h);
-        var bw = (rect.w - pad * (labels.length + 1)) / labels.length, k;
+        place(box, cx - boxW / 2, cy - boxH / 2, boxW, boxH);
+        var inW = boxW - 6;
+        var bw = (inW - pad * (labels.length + 1)) / labels.length, k;
         for (k = 0; k < labels.length; k++) {
             var b = el("div", "mbtn", labels[k].text);
             place(b, pad + k * (bw + pad), pad, bw, bh);
@@ -413,10 +432,10 @@
             b.onclick = labels[k].fn;
             box.appendChild(b);
         }
-        var close = el("div", "mclose", "▴  Cerrar  ▴");
-        place(close, 0, bh + pad * 2, rect.w, rect.h);
-        close.style.lineHeight = px(rect.h);
-        close.style.fontSize = px(rect.h * 0.55);
+        var close = el("div", "mclose", "Cerrar");
+        place(close, 0, bh + pad * 2, inW, closeH);
+        close.style.lineHeight = px(closeH);
+        close.style.fontSize = px(closeH * 0.55);
         close.onclick = closeMenu;
         box.appendChild(close);
         app.appendChild(box);
@@ -491,8 +510,10 @@
     }
 
     function renderBoard() {
-        layoutBoard(function (panel, i, w, h) {
+        layoutBoard(function (panel, i, w, h, ins) {
             makeCounter(panel, 0, 0, w, h, {
+                insetTop: ins.top,
+                insetBottom: ins.bottom,
                 key: "life" + i,
                 value: function () { return state.p[i].life; },
                 change: function (n) { return addLife(i, n); },
@@ -789,7 +810,7 @@
     function drawMiniTable(tile, l, w, h, border) {
         var b = 2;
         var iw = w - 2 * border - 2 * b, ih = h - 2 * border - 2 * b;
-        var g = seatGeometry(l, iw, ih, Math.round(ih * 0.06)), k;
+        var g = seatGeometry(l, iw, ih, 0), k;
         for (k = 0; k < g.seats.length; k++) {
             var s = g.seats[k];
             var extra = s.side === "top" && state.flip ? " top" :
@@ -798,8 +819,12 @@
             place(cell, b + s.x, b + s.y, s.w, s.h);
             tile.appendChild(cell);
         }
-        var st = el("div", "lpstrip");
-        place(st, b + g.strip.x, b + g.strip.y, g.strip.w, g.strip.h);
+        // Punto del botón de menú, en el centro de la mesa
+        var dd = Math.round(ih * 0.2);
+        var st = el("div", "lpdot");
+        place(st, b + g.strip.x + g.strip.w / 2 - dd / 2, b + Math.floor(ih / 2) - dd / 2, dd, dd);
+        st.style.webkitBorderRadius = px(dd / 2);
+        st.style.borderRadius = px(dd / 2);
         tile.appendChild(st);
     }
 

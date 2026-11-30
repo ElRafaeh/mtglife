@@ -84,25 +84,22 @@ html, body {
     border-radius: 6px;
 }
 
-/* Pestaña y menú desplegable de arriba */
-.mtab {
+/* Botón redondo del menú (centro de la mesa) y su cuadro */
+.mfab {
     position: absolute;
+    z-index: 4;
     background: #fff;
-    color: #555;
-    border-bottom: 2px solid #000;
-    text-align: center;
-    font-weight: bold;
-    white-space: nowrap;
+    border: 3px solid #000;
 }
+.mbar { position: absolute; background: #000; }
 .mshade { position: absolute; background: transparent; z-index: 5; }
 .mbox {
     position: absolute;
     z-index: 6;
     background: #fff;
     border: 3px solid #000;
-    border-top: 0;
-    -webkit-border-bottom-left-radius: 10px;
-    -webkit-border-bottom-right-radius: 10px;
+    -webkit-border-radius: 10px;
+    border-radius: 10px;
 }
 .mbtn {
     position: absolute;
@@ -123,7 +120,7 @@ html, body {
     font-weight: bold;
     white-space: nowrap;
 }
-.lpstrip  { position: absolute; background: #000; }
+.lpdot    { position: absolute; background: #000; border: 2px solid #fff; }
 
 /* ---- Pantallas a pantalla completa (Más / Dados / Ajustes) ---- */
 .overlay {
@@ -181,7 +178,6 @@ html, body {
 .lptile.sel { border-width: 6px; background: #000; }
 .lpcell   { position: absolute; border: 2px solid #000; background: #fff; }
 .lpcell.top { background: #bbb; }
-.lptile.sel .lpstrip { background: #fff; }
 .obtn.back.bottom { position: absolute; left: 1.2rem; right: 1.2rem; bottom: 0.8rem; }
 
 
